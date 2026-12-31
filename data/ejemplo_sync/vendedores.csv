@@ -1,0 +1,3 @@
+codigo,nombre,celular,email,jefe_o_zona,activo
+V900,Equipo Demo Norte,3009000001,demo.norte@megatex.com.co,Zona Norte,true
+V901,Equipo Demo Sur,3009000002,demo.sur@megatex.com.co,Zona Sur,true

@@ -1,0 +1,4 @@
+numero_factura,cliente_codigo,vendedor_codigo,fecha_emision,plazo_negociado_dias,fecha_vencimiento,valor_total,saldo,notas_credito_aplicadas,estado
+F-9001,C900,V900,2025-01-10,30,,1500000.00,900000.00,0.00,activa
+F-9002,C901,V901,2025-02-15,,,500000.00,500000.00,0.00,en_disputa
+F-9003,C902,V900,2025-03-20,90,,2000000.00,1800000.00,200000.00,

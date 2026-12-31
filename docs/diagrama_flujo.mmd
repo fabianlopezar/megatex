@@ -1,0 +1,67 @@
+flowchart TD
+    A(["Inicio<br/>python -m app.scripts.run_sync"]) --> B["Leer argumentos CLI"]
+    B --> C{"¿Tolerancia y fecha<br/>válidas?"}
+    C -->|"No"| C1["Mostrar error y salir<br/>código 2"]
+    C1 --> Z(["Fin"])
+    C -->|"Sí"| D["Crear CSVConnector,<br/>ValidadorCuadre y sesión DB"]
+    D --> E["SyncService.sincronizar()"]
+    E --> F["connector.extract_all()"]
+
+    subgraph EXTRACCION["Extracción y normalización CSV/XLSX"]
+        F --> F1["Localizar archivos por entidad:<br/>vendedores, clientes, facturas,<br/>recaudos, metas_vendedor"]
+        F1 --> F2["Leer CSV/XLSX y normalizar columnas"]
+        F2 --> F3["Parsear cada fila a Pydantic"]
+        F3 --> F4{"¿Fila válida?"}
+        F4 -->|"No"| F5["Registrar excepción ERROR<br/>(archivo, fila o campo)"]
+        F4 -->|"Sí"| F6{"¿Duplicado<br/>en el origen?"}
+        F6 -->|"Sí"| F5
+        F6 -->|"No"| F7["Agregar registro al lote"]
+        F5 --> F8{"¿Quedan filas?"}
+        F7 --> F8
+        F8 -->|"Sí"| F3
+        F8 -->|"No"| F9["Validar referencias entre entidades<br/>y generar advertencias"]
+        F9 --> F10["Devolver ExtraccionCompleta"]
+    end
+
+    F10 --> G{"¿Excepción crítica<br/>de extracción?"}
+    G -->|"Sí"| H["Resultado INVALIDO<br/>(error_carga)"]
+    H --> I{"¿Modo dry-run?"}
+    I -->|"No"| J["Registrar control INVALIDO<br/>y hacer commit"]
+    J --> K["ResultadoSincronizacion"]
+    I -->|"Sí"| K
+    G -->|"No"| L{"¿Modo dry-run?"}
+    L -->|"Sí"| M["Rollback previo, iniciar transacción,<br/>cargar, flush y validar"]
+    M --> N["Rollback siempre:<br/>no se persisten cambios"]
+    N --> K
+    L -->|"No"| O["Rollback previo e iniciar transacción"]
+    O --> P["Upserts en orden:<br/>vendedores → clientes → facturas<br/>→ recaudos → metas_vendedor"]
+    P --> Q["Flush"]
+    Q --> R["ValidadorCuadre.validar()<br/>duplicados, referencias,<br/>conteo y saldos"]
+    R --> S{"¿Validación válida?"}
+    S -->|"No"| T["Rollback de negocio"]
+    T --> U["Registrar control INVALIDO<br/>en nueva transacción + commit"]
+    U --> K
+    S -->|"Sí"| V["Registrar control VALIDO<br/>y actualizar ultimo_corte_valido"]
+    V --> W["Commit"]
+    W --> K
+    P -.->|"Error inesperado"| X["Rollback + Resultado INVALIDO"]
+    X --> I
+
+    K --> Y{"¿Se indicó --report-dir?"}
+    Y -->|"Sí"| Y1["Escribir reporte JSON<br/>y CSV de excepciones"]
+    Y1 --> Y2["Imprimir resumen"]
+    Y -->|"No"| Y2
+    Y2 --> Y3{"¿resultado.valida?"}
+    Y3 -->|"Sí"| Y4["Salir con código 0"]
+    Y4 --> Z
+    Y3 -->|"No"| Y5["Salir con código 1"]
+    Y5 --> Z
+
+    classDef inicio fill:#1f4e79,color:#ffffff,stroke:#1f4e79;
+    classDef decision fill:#fff2cc,color:#000000,stroke:#bf9000;
+    classDef error fill:#f4cccc,color:#000000,stroke:#cc0000;
+    classDef ok fill:#d9ead3,color:#000000,stroke:#38761d;
+    class A,Z inicio;
+    class C,F4,F6,F8,G,I,L,S,Y,Y3 decision;
+    class F5,H,J,T,U,X,Y5 error;
+    class V,W,Y4 ok;

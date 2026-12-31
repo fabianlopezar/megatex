@@ -1,0 +1,3 @@
+numero_recibo,factura_numero,cliente_codigo,vendedor_codigo,fecha_pago,fecha_aplicacion,valor,es_pago_sin_aplicar
+REC-9001,F-9001,C900,V900,2025-02-01,2025-02-02,600000.00,false
+REC-9002,,C901,V901,2025-03-01,,250000.00,true

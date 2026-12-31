@@ -1,0 +1,6 @@
+codigo,razon_social,tipo_persona,contacto_cartera,celular,email,vendedor_codigo,autorizacion_whatsapp,autorizacion_email,es_consumidor_ley_2300,fecha_ultima_autorizacion
+C900,Cliente Demo Sin Celular S.A.S.,juridica,Ana Demo,,demo900@example.com,V900,true,true,true,2026-11-15
+C901,Cliente Demo Sin Email Ltda,juridica,Luis Demo,3009000011,,V901,false,true,true,2026-10-01
+C902,Cliente Demo Completo S.A.S.,juridica,Marta Demo,3009000012,demo902@example.com,V900,true,true,true,2026-12-01
+C903,Cliente Demo Completo S.A.S.,juridica,Marta Demo,3009000012,demo902@example.com,V900,true,true,true,2026-12-01
+
